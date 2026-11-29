@@ -34,6 +34,8 @@ minikube service spring-mongodb-crud-application
 # If error like Exiting due to SVC_UNREACHABLE: service not available: no #running pod for service spring-mongodb-crud-application found
 # then run following command below
 
+# This would deploy the application in the minikube
+
 minikube image build -t spring-mongodb-crud-application:latest .
 kubectl rollout restart deployment/spring-boot-service-deployment
 kubectl rollout status deployment/spring-boot-service-deployment
@@ -75,7 +77,7 @@ Create .devcontainer/devcontainer.json:
     kubectl create -f deployment.yml
 
     kubectl create -f service.yml
-    
+
 5 minikube kubectl -- port-forward -n default svc/spring-mongodb-crud-application 8080:8080
 
 

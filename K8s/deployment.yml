@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: spring-mongodb-crud-application
-          image: spring-mongodb-crud-application
+          image: tekpie/springboot-mongodb-docker-crud-application-app:1.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

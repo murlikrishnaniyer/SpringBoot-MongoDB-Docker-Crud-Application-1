@@ -31,17 +31,31 @@ The service is at http://127.0.0.1:50571. Let me test it:
 
 minikube service spring-mongodb-crud-application
 
+*******************************Steps to run this applicaiton in the Git Code Space**********
+
+To run Docker and Kubernetes inside Codespaces, your repository needs a .devcontainer/devcontainer.json file with the necessary features enabled.
+Install the `kind` CLI in the Codespace before creating the cluster:
+
+```bash
+curl -Lo ./kind https://kind.sigs.k8s.io/dl/latest/kind-linux-amd64
+chmod +x ./kind
+sudo mv ./kind /usr/local/bin/kind
+kind version
+```
+Create .devcontainer/devcontainer.json:
+
+If your Codespace is already running, rebuild it (Ctrl+Shift+P -> Codespaces: Rebuild Container) so Docker, kubectl, and kind are installed.
+
 # If error like Exiting due to SVC_UNREACHABLE: service not available: no #running pod for service spring-mongodb-crud-application found
 # then run following command below
 
 # This would deploy the application in the minikube
 
-minikube image build -t spring-mongodb-crud-application:latest .
+minikube image build -t spring-mongodb-crud-application:1.0 .
 kubectl rollout restart deployment/spring-boot-service-deployment
 kubectl rollout status deployment/spring-boot-service-deployment
 minikube service spring-mongodb-crud-application
-
-
+#
 minikube kubectl -- port-forward -n default svc/spring-mongodb-crud-application 8080:8080
 
 this will launch the application in your browser
@@ -54,34 +68,38 @@ Finally, to stop, use:
 minikube stop
 
 
-*******************************Steps to run this applicaiton in the Git Code Space**********
-1 To run Docker and Kubernetes inside Codespaces, your repository needs a .devcontainer/devcontainer.   json file with the necessary features enabled.
-Create .devcontainer/devcontainer.json:
+# This is the process for installing using kind
 
-2 docker build -t tekpie/springboot-mongodb-docker-crud-application-app:latest .
+```bash
+# Run these commands from the repository root.
+docker build -t tekpie/springboot-mongodb-docker-crud-application-app:1.0 .
 
-3   # 1. Create the cluster
-    kind create cluster --name mvc-cluster
+# Create the cluster and load the locally built image into its nodes.
+kind create cluster --name springboot-cluster
+kind load docker-image tekpie/springboot-mongodb-docker-crud-application-app:1.0 --name springboot-cluster
 
-    # 2. Load the local Docker image into kind's nodes
-    kind load docker-image mvc-app:1.0 --name mvc-cluster
+# Confirm the active context is kind-springboot-cluster.
+kubectl config current-context
 
-4 cd K8s/mongodb
+# Deploy MongoDB and the application.
+kubectl apply -f K8s/mongodb/mongo-service.yml
+kubectl apply -f K8s/mongodb/mongo-controller.yml
+kubectl apply -f K8s/deployment.yml
+kubectl apply -f K8s/service.yml
 
-    kubectl create -f mongo-service.yml
+kubectl rollout status deployment/spring-boot-service-deployment
+kubectl get pods -w
 
-    kubectl create -f mongo-controller.yml
+# Access the application at http://localhost:8080.
+kubectl port-forward -n default svc/spring-mongodb-crud-application 8080:8080
+```
 
-    cd K8s
-
-    kubectl create -f deployment.yml
-
-    kubectl create -f service.yml
-
-5 minikube kubectl -- port-forward -n default svc/spring-mongodb-crud-application 8080:8080
-
-
-
+The deployment uses the same image tag built and loaded above, with
+`imagePullPolicy: IfNotPresent`, so kind uses the local image instead of
+trying to pull it from a registry. If a pod still reports `ImagePullBackOff`,
+check its events with `kubectl describe pod <pod-name>` and confirm the image
+is present in the kind node with
+`docker exec springboot-cluster-control-plane crictl images`.
 
 ***********************************End of Code Space ***************************************
 

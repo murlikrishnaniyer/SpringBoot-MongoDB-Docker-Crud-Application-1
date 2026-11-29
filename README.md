@@ -30,9 +30,23 @@ kubectl describe service spring-mongodb-crud-application
 The service is at http://127.0.0.1:50571. Let me test it:
 
 minikube service spring-mongodb-crud-application
+
+# If error like Exiting due to SVC_UNREACHABLE: service not available: no #running pod for service spring-mongodb-crud-application found
+# then run following command below
+
+minikube image build -t spring-mongodb-crud-application:latest .
+kubectl rollout restart deployment/spring-boot-service-deployment
+kubectl rollout status deployment/spring-boot-service-deployment
+minikube service spring-mongodb-crud-application
+
+
 minikube kubectl -- port-forward -n default svc/spring-mongodb-crud-application 8080:8080
 
 this will launch the application in your browser
+
+minikube dashboard
+minikube dashboard --url
+minikube addons enable dashboard
 
 Finally, to stop, use:
 minikube stop

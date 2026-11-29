@@ -1,5 +1,5 @@
 # Multi-stage Dockerfile - Production Ready
-FROM eclipse-temurin:24-jdk as builder
+FROM eclipse-temurin:25-jdk as builder
 
 WORKDIR /app
 
@@ -15,7 +15,7 @@ COPY src src
 RUN ./mvnw clean package -DskipTests
 
 # Runtime stage - minimal footprint
-FROM eclipse-temurin:24-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 WORKDIR /app
 

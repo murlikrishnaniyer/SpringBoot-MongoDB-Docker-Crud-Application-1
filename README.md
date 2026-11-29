@@ -51,6 +51,38 @@ minikube addons enable dashboard
 Finally, to stop, use:
 minikube stop
 
+
+*******************************Steps to run this applicaiton in the Git Code Space**********
+1 To run Docker and Kubernetes inside Codespaces, your repository needs a .devcontainer/devcontainer.   json file with the necessary features enabled.
+Create .devcontainer/devcontainer.json:
+
+2 docker build -t tekpie/springboot-mongodb-docker-crud-application-app:latest .
+
+3   # 1. Create the cluster
+    kind create cluster --name mvc-cluster
+
+    # 2. Load the local Docker image into kind's nodes
+    kind load docker-image mvc-app:1.0 --name mvc-cluster
+
+4 cd K8s/mongodb
+
+    kubectl create -f mongo-service.yml
+
+    kubectl create -f mongo-controller.yml
+
+    cd K8s
+
+    kubectl create -f deployment.yml
+
+    kubectl create -f service.yml
+    
+5 minikube kubectl -- port-forward -n default svc/spring-mongodb-crud-application 8080:8080
+
+
+
+
+***********************************End of Code Space ***************************************
+
 ************* Steps to run the application in AWS ECS using Terraform *************
 
 
